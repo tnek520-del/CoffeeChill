@@ -1,0 +1,62 @@
+name: Build Coffee Flow APK
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  build-apk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Extract Coffee Flow source
+        run: |
+          unzip -q coffee-flow-android-ready.zip -d source
+          test -f source/coffee-flow-main/package.json
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install dependencies and build web game
+        working-directory: source/coffee-flow-main
+        run: |
+          npm install
+          npm run build
+
+      - name: Generate Android project
+        working-directory: source/coffee-flow-main
+        run: npx cap add android
+
+      - name: Sync web assets
+        working-directory: source/coffee-flow-main
+        run: npx cap sync android
+
+      - name: Build debug APK
+        working-directory: source/coffee-flow-main/android
+        run: ./gradlew assembleDebug
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: Coffee-Flow-Android-APK
+          path: source/coffee-flow-main/android/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+          retention-days: 14
