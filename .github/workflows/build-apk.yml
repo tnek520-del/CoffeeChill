@@ -21,7 +21,7 @@ jobs:
 
       - name: Extract Coffee Flow source
         run: |
-          unzip -q coffee-flow-viet-hoa.zip -d source
+          unzip -q Coffee-Flow-Viet-Hoa.zip -d source
           test -f source/coffee-flow-main/package.json
 
       - name: Set up Node.js
